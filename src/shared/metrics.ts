@@ -63,8 +63,10 @@ export const parseCount = (str?: string): number => {
 };
 
 export const formatLarge = (num: number): string => {
-  if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
-  if (num >= 1000) return (num / 1000).toFixed(1) + "K";
+  // Truncate compact values instead of rounding them. This avoids displaying
+  // a higher view count than the actual count (e.g. 17,989,779 as 18.0M).
+  if (num >= 1000000) return (Math.floor(num / 100000) / 10).toFixed(1) + "M";
+  if (num >= 1000) return (Math.floor(num / 100) / 10).toFixed(1) + "K";
   return Math.round(num).toString();
 };
 

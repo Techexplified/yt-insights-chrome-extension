@@ -271,7 +271,7 @@ export const getFreshVideoData = async (): Promise<YouTubeVideoData | null> => {
     : null;
   if (!baseline)
     console.log(
-      "ViewStack: no channel baseline (feed unavailable or fewer than 3 older videos)",
+      "ViewStack: no channel baseline (feed unavailable or fewer than 3 usable uploads)",
     );
   // The user may have navigated while the feed was loading.
   if (currentVideoId() !== id) return getFreshVideoData();

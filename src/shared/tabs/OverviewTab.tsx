@@ -303,7 +303,11 @@ export const OverviewTab = ({ data, metrics }: Props) => {
         </Card>
       </div>
 
-      <Card title="Compared to recent uploads" info estimated>
+      <Card
+        title="Compared to the 15 latest uploads on this channel"
+        info
+        estimated
+      >
         <div className="yti-per1k">
           <div className="yti-per1k-cell">
             <span className="yti-round blue">
@@ -340,8 +344,8 @@ export const OverviewTab = ({ data, metrics }: Props) => {
         </div>
         <p className="yti-note left">
           {metrics.baselineSample !== null
-            ? `Typical = the median of this channel's ${metrics.baselineSample} most recent uploads (taken from its latest 15, skipping videos under 3 days old). Not the channel's full history. Shorts are included if the channel posts them.`
-            : "Needs at least 3 of this channel's latest 15 uploads that are older than 3 days."}
+            ? `Typical = the median of this channel's ${metrics.baselineSample} latest usable uploads (up to 15). Recent uploads are included regardless of age. The video being analyzed is excluded if it appears in the feed. Shorts are included if the channel posts them.`
+            : "Needs at least 3 usable uploads among this channel's latest 15."}
         </p>
       </Card>
     </>

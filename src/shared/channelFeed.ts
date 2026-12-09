@@ -16,7 +16,7 @@ export interface FeedVideo {
 }
 
 const DAY_MS = 86400000;
-const MIN_AGE_DAYS = 3; // skip very new uploads: their view counts are still ramping up
+const MAX_BASELINE_VIDEOS = 15; // compare against the latest 15 uploads from the channel
 const MIN_SAMPLE = 3; // fewer videos than this is not a meaningful baseline
 
 export const parseChannelFeed = (xml: string): FeedVideo[] => {
@@ -43,16 +43,12 @@ const median = (nums: number[]): number => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
-const eligibleVideos = (
-  videos: FeedVideo[],
-  excludeVideoId: string,
-  now: number,
-) =>
-  videos.filter(
-    (v) =>
-      v.videoId !== excludeVideoId &&
-      now - v.published >= MIN_AGE_DAYS * DAY_MS,
-  );
+const eligibleVideos = (videos: FeedVideo[], excludeVideoId: string) =>
+  videos
+    // The RSS feed contains about 15 uploads; the page fallback may contain more.
+    // Keep the comparison pool consistent across both sources.
+    .filter((v) => v.videoId !== excludeVideoId)
+    .slice(0, MAX_BASELINE_VIDEOS);
 
 // Median, not average, so one viral hit doesn't skew the baseline.
 export const computeBaseline = (
@@ -60,7 +56,7 @@ export const computeBaseline = (
   excludeVideoId: string,
   now = Date.now(),
 ): ChannelBaseline | null => {
-  const eligible = eligibleVideos(videos, excludeVideoId, now);
+  const eligible = eligibleVideos(videos, excludeVideoId);
   if (eligible.length < MIN_SAMPLE) return null;
   return {
     medianViews: median(eligible.map((v) => v.views)),
@@ -73,9 +69,9 @@ export const computeBaseline = (
 
 // ---------------------------------------------------------------------------------------------
 // Fallback source: the channel's "Videos" page. YouTube's RSS feed returns 404/500 for some channels, so when it
-// fails we read the same ~30 latest uploads from the page itself. It only shows rounded views ("1.4M views") and
-// relative dates ("3 months ago"), so the numbers are approximate, but the median is still meaningful.
-// Shorts live in a different tab, so they are not included here.
+// fails we read up to ~30 uploads from the page itself. The baseline calculation above still uses only the latest
+// 15. The page shows rounded views ("1.4M views") and relative dates ("3 months ago"), so those numbers are
+// approximate. Shorts live in a different tab, so they are not included here.
 // ---------------------------------------------------------------------------------------------
 const UNIT_DAYS: Record<string, number> = {
   second: 1 / 86400,
@@ -275,7 +271,7 @@ export const fetchChannelBaseline = async (
   const baseline = computeBaseline(videos, excludeVideoId);
   if (!baseline) {
     console.log(
-      `ViewStack: not enough videos for a channel baseline (${eligibleVideos(videos, excludeVideoId, Date.now()).length} usable, need ${MIN_SAMPLE})`,
+      `ViewStack: not enough videos for a channel baseline (${eligibleVideos(videos, excludeVideoId).length} usable, need ${MIN_SAMPLE})`,
     );
   }
   return baseline;
