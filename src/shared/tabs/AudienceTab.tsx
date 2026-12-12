@@ -27,7 +27,9 @@ const Results = ({
     { label: "Neutral", value: a.sentiment.neutral, color: COLORS.neutral },
     { label: "Negative", value: a.sentiment.negative, color: COLORS.negative },
   ];
-  const themeMax = Math.max(10, ...a.themes.map((t) => t.pct));
+  // Only the top 5 themes are shown (they arrive sorted, most common first).
+  const shownThemes = a.themes.slice(0, 5);
+  const themeMax = Math.max(10, ...shownThemes.map((t) => t.pct));
 
   return (
     <>
@@ -52,11 +54,11 @@ const Results = ({
         </Card>
 
         <Card title="Top comment themes">
-          {a.themes.length === 0 ? (
+          {shownThemes.length === 0 ? (
             <p className="yti-note">No clear themes found.</p>
           ) : (
             <ul className="yti-rank-list">
-              {a.themes.map((t, i) => (
+              {shownThemes.map((t, i) => (
                 <li key={t.label}>
                   <span className="yti-num sm">{i + 1}</span>
                   <span className="yti-rank-label">{t.label}</span>
@@ -105,12 +107,14 @@ const Results = ({
         </Card>
       </div>
 
-      <Card
-        title="Key takeaway"
-        icon={<Icon name="sparkle" size={16} className="yti-spark" />}
-      >
-        <p className="yti-body">{a.takeaway}</p>
-      </Card>
+      {!detailed && (
+        <Card
+          title="Key takeaway"
+          icon={<Icon name="sparkle" size={16} className="yti-spark" />}
+        >
+          <p className="yti-body">{a.takeaway}</p>
+        </Card>
+      )}
 
       {detailed && a.summary && (
         <Card title="Audience summary">
@@ -265,7 +269,7 @@ export const AudienceTab = ({
 
   return (
     <>
-      <VideoHeader data={data} metrics={metrics} />
+      <VideoHeader data={data} metrics={metrics} showYoutubeLink={false} />
       {renderBody()}
     </>
   );
