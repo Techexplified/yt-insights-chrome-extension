@@ -365,6 +365,10 @@ export const Donut = ({
   const r = 50,
     c = 2 * Math.PI * r;
   const total = segments.reduce((s, x) => s + x.value, 0) || 1;
+  // A small gap separates neighbouring segments. With only one segment there is nothing to
+  // separate, so it is drawn as a complete ring.
+  const visible = segments.filter((x) => x.value > 0).length;
+  const gap = visible > 1 ? 2 : 0;
   let offset = 0;
   return (
     <div className="yti-donut">
@@ -380,6 +384,8 @@ export const Donut = ({
           />
           {segments.map((s, i) => {
             const len = (s.value / total) * c;
+            if (s.value <= 0) return null;
+            const drawn = Math.max(0, len - gap);
             const el = (
               <circle
                 key={i}
@@ -389,7 +395,9 @@ export const Donut = ({
                 fill="none"
                 stroke={s.color}
                 strokeWidth="12"
-                strokeDasharray={`${Math.max(0, len - 2)} ${c - Math.max(0, len - 2)}`}
+                strokeDasharray={
+                  visible > 1 ? `${drawn} ${c - drawn}` : undefined
+                }
                 strokeDashoffset={-offset}
               />
             );
