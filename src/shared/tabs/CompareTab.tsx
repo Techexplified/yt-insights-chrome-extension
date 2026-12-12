@@ -39,7 +39,6 @@ export const CompareTab = ({
   metrics: ComputedMetrics;
 }) => {
   const [benchmark, setBenchmark] = useState<BenchmarkData | null>(null);
-  const [mode, setMode] = useState<"performance" | "audience">("performance");
   const [swapped, setSwapped] = useState(false);
   const [adding, setAdding] = useState(false);
   const [link, setLink] = useState("");
@@ -385,9 +384,7 @@ export const CompareTab = ({
       <div className="yti-title-row">
         <div>
           <h2 className="yti-h2">Compare videos</h2>
-          <p className="yti-sub">
-            Analyze performance and audience insights side by side.
-          </p>
+          <p className="yti-sub">Analyze performance side by side.</p>
         </div>
         <button
           type="button"
@@ -453,30 +450,12 @@ export const CompareTab = ({
       )}
 
       <div className="yti-tabs-sm">
-        <button
-          type="button"
-          className={mode === "performance" ? "active" : ""}
-          onClick={() => setMode("performance")}
-        >
+        <button type="button" className="active">
           Performance comparison
-        </button>
-        <button
-          type="button"
-          className={mode === "audience" ? "active" : ""}
-          onClick={() => setMode("audience")}
-        >
-          Audience comparison
         </button>
       </div>
 
-      {mode === "audience" ? (
-        <Card title="Audience comparison" sample>
-          <p className="yti-body">
-            Side-by-side sentiment, themes and questions will appear here once
-            comment data is connected.
-          </p>
-        </Card>
-      ) : B ? (
+      {B ? (
         <>
           <Card title="Key metrics">
             <table className="yti-table">
