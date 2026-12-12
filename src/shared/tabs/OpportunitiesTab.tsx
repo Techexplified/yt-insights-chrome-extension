@@ -430,7 +430,7 @@ export const OpportunitiesTab = ({ data }: { data: VideoData }) => {
         <Header />
         <LoadingState
           text="Finding content opportunities…"
-          sub="Analyzing up to 1,000 comments and your recent videos. This can take 15–40 seconds"
+          sub="Analyzing up to 1,000 comments and your recent videos. This can take 1–2 minutes"
         />
       </>
     );
@@ -477,7 +477,7 @@ export const OpportunitiesTab = ({ data }: { data: VideoData }) => {
             videos haven’t covered yet.
           </p>
           <span className="yti-note">
-            Analyzes up to 1,000 comments · takes 15–40 seconds
+            Analyzes up to 1,000 comments · takes 1–2 minutes
           </span>
           <button
             type="button"

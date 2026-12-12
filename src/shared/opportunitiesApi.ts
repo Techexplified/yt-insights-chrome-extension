@@ -29,7 +29,12 @@ export interface OpportunityAnalytics {
 }
 
 export type OpportunitiesResult =
-  | { status: "ready"; analytics: OpportunityAnalytics; analyzedAt: string; stale: boolean }
+  | {
+      status: "ready";
+      analytics: OpportunityAnalytics;
+      analyzedAt: string;
+      stale: boolean;
+    }
   | { status: "not_cached" }
   | { status: "comments_disabled" }
   | { status: "insufficient_comments" }
@@ -40,7 +45,7 @@ const memo = new Map<string, OpportunitiesResult>();
 
 /**
  * cacheOnly = true  -> only asks whether a fresh result already exists (fast, free).
- * cacheOnly = false -> generates one if needed (15-40 seconds).
+ * cacheOnly = false -> generates one if needed (1-2 minutes).
  */
 export const fetchOpportunities = async (
   videoId: string,
@@ -58,7 +63,10 @@ export const fetchOpportunities = async (
   try {
     const reply = await chrome.runtime.sendMessage(message);
     if (!reply?.ok) {
-      result = { status: "error", message: reply?.error ?? "Something went wrong" };
+      result = {
+        status: "error",
+        message: reply?.error ?? "Something went wrong",
+      };
     } else {
       const d = reply.data;
       if (d.status === "ready") {
@@ -75,11 +83,17 @@ export const fetchOpportunities = async (
       ) {
         result = { status: d.status };
       } else {
-        result = { status: "error", message: "Unexpected response from the server" };
+        result = {
+          status: "error",
+          message: "Unexpected response from the server",
+        };
       }
     }
   } catch {
-    result = { status: "error", message: "The extension could not reach its background worker" };
+    result = {
+      status: "error",
+      message: "The extension could not reach its background worker",
+    };
   }
 
   if (result.status === "ready") memo.set(videoId, result);

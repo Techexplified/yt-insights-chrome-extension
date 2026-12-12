@@ -18,7 +18,7 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5000"
 ).replace(/\/$/, "");
 
-// The detailed report can take 15-40s. Chrome may stop an idle MV3 service worker while a
+// The detailed report can take 1-2 minutes. Chrome may stop an idle MV3 service worker while a
 // fetch() is still waiting for its response, so we poke an extension API while a request runs.
 const withKeepAlive = async <T>(work: () => Promise<T>): Promise<T> => {
   const timer = setInterval(

@@ -220,7 +220,7 @@ export const AudienceTab = ({
       ) : (
         <LoadingState
           text="Building the detailed report…"
-          sub="Analyzing up to 1,000 comments. This can take 15–40 seconds"
+          sub="Analyzing up to 1,000 comments. This can take 1–2 minutes"
         />
       );
     }
@@ -254,7 +254,7 @@ export const AudienceTab = ({
             >
               View Detailed Analysis <Icon name="arrow" size={14} />
               <span id="yti-detail-tip" role="tooltip" className="yti-tip">
-                Analyzes up to 1,000 comments · can take 15–40 seconds
+                Analyzes up to 1,000 comments · can take 1–2 minutes
               </span>
             </button>
           </div>
