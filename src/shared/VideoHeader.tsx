@@ -13,9 +13,11 @@ import { Icon } from "./ui";
 export const VideoHeader = ({
   data,
   metrics,
+  showYoutubeLink = true,
 }: {
   data: VideoData;
   metrics: ComputedMetrics;
+  showYoutubeLink?: boolean;
 }) => {
   const [copied, setCopied] = useState(false);
   const url = data.videoId
@@ -65,7 +67,7 @@ export const VideoHeader = ({
         </p>
       </div>
       <div className="yti-video-actions">
-        {url && (
+        {showYoutubeLink && url && (
           <a className="yti-btn" href={url} target="_blank" rel="noreferrer">
             View on YouTube <Icon name="external" size={14} />
           </a>

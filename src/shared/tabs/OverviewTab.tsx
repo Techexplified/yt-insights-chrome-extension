@@ -4,7 +4,6 @@ import {
   engagementNote,
   explainPerformance,
   formatLarge,
-  getGrowthStatus,
   NO_BASELINE_TEXT,
 } from "../metrics";
 import { fetchOverview, type OverviewSummary } from "../overviewApi";
@@ -18,7 +17,6 @@ interface Props {
 }
 
 export const OverviewTab = ({ data, metrics }: Props) => {
-  const growth = getGrowthStatus(metrics);
   const why = explainPerformance(metrics);
 
   const overviewContext = useMemo<OverviewContext>(
@@ -166,7 +164,7 @@ export const OverviewTab = ({ data, metrics }: Props) => {
 
   return (
     <>
-      <VideoHeader data={data} metrics={metrics} />
+      <VideoHeader data={data} metrics={metrics} showYoutubeLink={false} />
 
       <div className="yti-grid-3">
         <div className="yti-stat">
@@ -182,7 +180,6 @@ export const OverviewTab = ({ data, metrics }: Props) => {
           <div>
             <strong>+{formatLarge(metrics.velocity)}</strong>
             <span>Views/day</span>
-            <em style={{ color: growth.color }}>{growth.label}</em>
           </div>
         </div>
         <div className="yti-stat">
@@ -303,11 +300,7 @@ export const OverviewTab = ({ data, metrics }: Props) => {
         </Card>
       </div>
 
-      <Card
-        title="Compared to the 15 latest uploads on this channel"
-        info
-        estimated
-      >
+      <Card title="Compared to the 15 latest uploads on this channel">
         <div className="yti-per1k">
           <div className="yti-per1k-cell">
             <span className="yti-round blue">
