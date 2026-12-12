@@ -58,7 +58,8 @@ const callApi = (path: string, timeoutMs: number, init: RequestInit = {}) =>
 const fetchAudience = ({ videoId, depth }: AudienceRequest) =>
   callApi(
     `/api/videos/${encodeURIComponent(videoId)}/audience?depth=${depth}`,
-    depth === "detailed" ? 180_000 : 90_000,
+    // Backend worst case for detailed is ~165s (chunk phase 120s + merge 45s); keep headroom above it.
+    depth === "detailed" ? 240_000 : 90_000,
   );
 
 const fetchOpportunities = ({ videoId, cacheOnly }: OpportunitiesRequest) =>
