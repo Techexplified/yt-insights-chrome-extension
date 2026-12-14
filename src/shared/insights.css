@@ -49,9 +49,13 @@
 }
 .yti-root.modal {
   width: min(820px, 94vw);
+  /* Fixed size, so the panel does not grow or shrink when switching tabs. Long tabs scroll. */
+  height: 88vh;
   max-height: 88vh;
   overflow-y: auto;
   overflow-x: hidden;
+  /* Reserve the scrollbar's space so content does not shift sideways between tabs. */
+  scrollbar-gutter: stable;
   border: 1px solid var(--line);
   border-radius: 20px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
