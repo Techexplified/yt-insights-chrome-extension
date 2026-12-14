@@ -7,6 +7,7 @@ import { AudienceTab } from "./tabs/AudienceTab";
 import { CompareTab } from "./tabs/CompareTab";
 import { OpportunitiesTab } from "./tabs/OpportunitiesTab";
 import { ExploreTab } from "./tabs/ExploreTab";
+import { useTheme } from "./theme";
 
 export type TabKey =
   | "overview"
@@ -38,6 +39,7 @@ export const InsightsPanel = ({
   variant = "popup",
 }: Props) => {
   const [tab, setTab] = useState<TabKey>("overview");
+  const { theme, toggle: toggleTheme } = useTheme();
   const metrics = useMemo(() => (data ? computeMetrics(data) : null), [data]);
 
   const needsVideo =
@@ -73,7 +75,7 @@ export const InsightsPanel = ({
   };
 
   return (
-    <div className={`yti-root ${variant}`}>
+    <div className={`yti-root ${variant}`} data-theme={theme}>
       <header className="yti-header">
         <div className="yti-brand">
           <YouTubeLogo />
@@ -96,9 +98,19 @@ export const InsightsPanel = ({
           <button
             type="button"
             className="yti-icon-btn"
-            title="Settings (coming soon)"
+            title={
+              theme === "dark"
+                ? "Switch to light theme"
+                : "Switch to dark theme"
+            }
+            aria-label={
+              theme === "dark"
+                ? "Switch to light theme"
+                : "Switch to dark theme"
+            }
+            onClick={toggleTheme}
           >
-            <Icon name="gear" size={19} />
+            <Icon name={theme === "dark" ? "sun" : "moon"} size={19} />
           </button>
           <span className="yti-divider" />
           <button

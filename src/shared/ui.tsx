@@ -28,7 +28,9 @@ export type IconName =
   | "minus"
   | "more"
   | "up"
-  | "down";
+  | "down"
+  | "sun"
+  | "moon";
 
 const PATHS: Record<IconName, ReactNode> = {
   eye: (
@@ -129,6 +131,13 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   up: <path d="M12 19V5M5 12l7-7 7 7" />,
   down: <path d="M12 5v14M19 12l-7 7-7-7" />,
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </>
+  ),
+  moon: <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />,
 };
 
 export const Icon = ({
@@ -328,7 +337,7 @@ export const AreaChart = ({
               x2={W}
               y1={(H / 3) * i}
               y2={(H / 3) * i}
-              stroke="rgba(255,255,255,0.06)"
+              style={{ stroke: "var(--grid)" }}
               vectorEffect="non-scaling-stroke"
             />
           ))}
@@ -379,7 +388,7 @@ export const Donut = ({
             cy="60"
             r={r}
             fill="none"
-            stroke="rgba(255,255,255,0.05)"
+            style={{ stroke: "var(--track)" }}
             strokeWidth="12"
           />
           {segments.map((s, i) => {

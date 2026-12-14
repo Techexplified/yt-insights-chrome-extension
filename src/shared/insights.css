@@ -10,6 +10,9 @@
   --blue: #3b82f6;
   --yellow: #f5b83d;
   --purple: #a56bff;
+  --track: rgba(255, 255, 255, 0.05);
+  --grid: rgba(255, 255, 255, 0.06);
+  color-scheme: dark;
   font-family: "Inter", "Roboto", "Segoe UI", Arial, sans-serif;
   font-size: 13px;
   line-height: 1.4;
@@ -1371,4 +1374,114 @@
     min-width: 0;
     width: 100%;
   }
+}
+
+/* ==========================================================================
+   Light theme. The panel is dark by default; InsightsPanel sets
+   data-theme="light" on .yti-root to switch to this palette.
+   ========================================================================== */
+.yti-root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f5f9;
+  --panel: #ffffff;
+  --panel2: #eef1f6;
+  --line: #dce1e9;
+  --text: #141821;
+  --muted: #5b6475;
+  --red: #e5322d;
+  --green: #15803d;
+  --blue: #2563eb;
+  --yellow: #b45309;
+  --purple: #7c3aed;
+  --track: rgba(15, 23, 42, 0.08);
+  --grid: rgba(15, 23, 42, 0.08);
+}
+.yti-root.modal[data-theme="light"] {
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+}
+
+/* Text that was hard-coded for a dark background */
+.yti-root[data-theme="light"] .yti-nav button.active,
+.yti-root[data-theme="light"] .yti-tabs-sm button.active {
+  color: var(--text);
+}
+.yti-root[data-theme="light"] .yti-body,
+.yti-root[data-theme="light"] .yti-takeaways li,
+.yti-root[data-theme="light"] .yti-ai-summary-text,
+.yti-root[data-theme="light"] .yti-ai-takeaway-text {
+  color: #2d3646;
+}
+.yti-root[data-theme="light"] .yti-ai-detail-text {
+  color: #3a4456;
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(100, 116, 139, 0.25);
+}
+.yti-root[data-theme="light"] .yti-spark,
+.yti-root[data-theme="light"] .yti-ai-spark-icon {
+  color: #c026a3;
+}
+.yti-root[data-theme="light"] .yti-ai-doc-icon {
+  color: #0b86b3;
+}
+.yti-root[data-theme="light"] .yti-error,
+.yti-root[data-theme="light"] .yti-round.red,
+.yti-root[data-theme="light"] .yti-table td.neg {
+  color: #d12c2c;
+}
+.yti-root[data-theme="light"] .yti-pill.red,
+.yti-root[data-theme="light"] .yti-ai-error {
+  color: #c92a2a;
+}
+.yti-root[data-theme="light"] .yti-link,
+.yti-root[data-theme="light"] .yti-pill.blue,
+.yti-root[data-theme="light"] .yti-est {
+  color: #1d5fd1;
+}
+
+/* Grey chips, bar tracks and badges */
+.yti-root[data-theme="light"] .yti-round.gray,
+.yti-root[data-theme="light"] .yti-bar,
+.yti-root[data-theme="light"] .yti-num,
+.yti-root[data-theme="light"] .yti-pill.gray,
+.yti-root[data-theme="light"] .yti-vs {
+  background: #e4e8ef;
+}
+.yti-root[data-theme="light"] .yti-round.gray,
+.yti-root[data-theme="light"] .yti-pill.gray {
+  color: #3a4456;
+}
+
+/* Borders, menus, dropdowns */
+.yti-root[data-theme="light"] .yti-btn:hover,
+.yti-root[data-theme="light"] .yti-menu-btn[aria-expanded="true"] {
+  border-color: #b9c2d0;
+}
+.yti-root[data-theme="light"] .yti-select option {
+  background: #ffffff;
+}
+.yti-root[data-theme="light"] .yti-menu-list {
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+}
+.yti-root[data-theme="light"] .yti-menu-item.active {
+  background: #e3ebf8;
+}
+.yti-root[data-theme="light"] .yti-spinner {
+  border-color: rgba(15, 23, 42, 0.1);
+  border-top-color: var(--red);
+}
+
+/* AI summary card */
+.yti-root[data-theme="light"] .yti-ai-card {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.1), transparent 48%),
+    linear-gradient(145deg, #ffffff, #f4f8fc);
+  border-color: rgba(100, 116, 139, 0.3);
+}
+.yti-root[data-theme="light"] .yti-ai-detail-btn {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(100, 116, 139, 0.35);
+}
+.yti-root[data-theme="light"] .yti-ai-detail-btn:hover {
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(100, 116, 139, 0.55);
 }
