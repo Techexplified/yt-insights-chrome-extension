@@ -56,6 +56,20 @@
   border-radius: 20px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
 }
+/* The on-page panel can be dragged by its header; buttons in it keep their normal cursor. */
+.yti-root.modal .yti-header {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.yti-root.modal .yti-header button {
+  cursor: pointer;
+}
+.yti-dragging,
+.yti-dragging .yti-root.modal .yti-header {
+  cursor: grabbing;
+  user-select: none;
+}
 .yti-muted {
   color: var(--muted);
 }

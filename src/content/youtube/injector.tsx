@@ -45,6 +45,24 @@ const useOverlayContainer = (active: boolean) => {
   return container;
 };
 
+type Pos = { x: number; y: number };
+
+// Elements inside the header that must keep working as normal controls (not start a drag).
+const INTERACTIVE_TAGS = new Set([
+  "BUTTON",
+  "A",
+  "INPUT",
+  "SELECT",
+  "TEXTAREA",
+  "LABEL",
+]);
+
+// Keep the panel on screen: at least part of the header stays visible so it can always be grabbed.
+const clampPos = (x: number, y: number, width: number): Pos => ({
+  x: Math.min(Math.max(x, 120 - width), window.innerWidth - 120),
+  y: Math.min(Math.max(y, 0), window.innerHeight - 60),
+});
+
 const InjectorApp: React.FC = () => {
   const [visible, setVisible] = useState(false);
   const [data, setData] = useState<YouTubeVideoData | null>(null);
@@ -52,6 +70,12 @@ const InjectorApp: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const requestId = useRef(0);
   const anchorRef = useRef<HTMLDivElement>(null);
+
+  // Dragging. pos === null means "centered"; once dragged it is the panel's top-left in pixels.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const dragOffset = useRef<Pos | null>(null);
+  const [pos, setPos] = useState<Pos | null>(null);
+  const [dragging, setDragging] = useState(false);
   const overlayContainer = useOverlayContainer(visible);
 
   // Always fetch fresh data; ignore responses that were superseded by a newer request.
@@ -67,6 +91,7 @@ const InjectorApp: React.FC = () => {
 
   const handleAnalyze = () => {
     setData(null); // never show the previous video while loading
+    setPos(null); // always open centered
     setVisible(true);
     void load();
   };
@@ -85,6 +110,55 @@ const InjectorApp: React.FC = () => {
     window.addEventListener("yt-navigate-finish", onNavigate);
     return () => window.removeEventListener("yt-navigate-finish", onNavigate);
   }, [visible, load]);
+
+  // Drag the panel by its header (but not by the buttons in it).
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    let inHeader = false;
+    for (const t of e.nativeEvent.composedPath()) {
+      if (t === e.currentTarget) break;
+      if (!(t instanceof HTMLElement)) continue;
+      if (INTERACTIVE_TAGS.has(t.tagName)) return;
+      if (t.classList.contains("yti-header")) inHeader = true;
+    }
+    if (!inHeader) return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    dragOffset.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    setPos({ x: rect.left, y: rect.top }); // same spot, so the panel doesn't jump
+    setDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    e.preventDefault(); // no text selection while dragging
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const offset = dragOffset.current;
+    if (!offset) return;
+    const width = e.currentTarget.getBoundingClientRect().width;
+    setPos(clampPos(e.clientX - offset.x, e.clientY - offset.y, width));
+  };
+
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragOffset.current) return;
+    dragOffset.current = null;
+    setDragging(false);
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      /* already released */
+    }
+  };
+
+  // If the window is resized, pull a dragged panel back into view.
+  useEffect(() => {
+    if (!pos) return;
+    const onResize = () => {
+      const width = panelRef.current?.getBoundingClientRect().width ?? 0;
+      setPos((p) => (p ? clampPos(p.x, p.y, width) : p));
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [pos !== null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // YouTube sometimes rebuilds the actions bar, which removes our button. The panel now lives
   // outside it, so close the panel in that case instead of leaving it orphaned on the page.
@@ -129,11 +203,25 @@ const InjectorApp: React.FC = () => {
         overlayContainer &&
         createPortal(
           <div
+            ref={panelRef}
+            className={dragging ? "yti-dragging" : undefined}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
             style={{
               position: "fixed",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
+              ...(pos
+                ? {
+                    top: 0,
+                    left: 0,
+                    transform: `translate(${pos.x}px, ${pos.y}px)`,
+                  }
+                : {
+                    top: "50%",
+                    left: "50%",
+                    transform: "translate(-50%, -50%)",
+                  }),
               filter: "drop-shadow(0 10px 30px rgba(0,0,0,0.5))",
             }}
           >
