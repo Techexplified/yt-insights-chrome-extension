@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import Overlay from "../components/Overlay";
 import { getFreshVideoData } from "./scraper";
@@ -6,12 +7,52 @@ import type { YouTubeVideoData } from "./scraper";
 // @ts-ignore
 import overlayStyles from "../../shared/insights.css?inline";
 
+/**
+ * The panel must not live inside YouTube's own page structure. Inside it, YouTube containers
+ * (transforms, "contain", overflow, their own stacking order) decide where a fixed-position panel
+ * ends up and what paints on top of it, which made it blend with the sidebar. So while the panel
+ * is open we mount it in its own host attached to <body>, with the highest z-index, and render it
+ * there through a portal. The host gets its own shadow root so YouTube's CSS can't affect it.
+ */
+const useOverlayContainer = (active: boolean) => {
+  const [container, setContainer] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!active) return;
+
+    const host = document.createElement("div");
+    host.id = "viewstack-overlay-host";
+    host.style.cssText =
+      "position:fixed;top:0;left:0;width:0;height:0;z-index:2147483647;";
+
+    const shadow = host.attachShadow({ mode: "open" });
+    const style = document.createElement("style");
+    style.textContent = overlayStyles;
+    shadow.appendChild(style);
+
+    const mount = document.createElement("div");
+    shadow.appendChild(mount);
+
+    document.body.appendChild(host);
+    setContainer(mount);
+
+    return () => {
+      host.remove();
+      setContainer(null);
+    };
+  }, [active]);
+
+  return container;
+};
+
 const InjectorApp: React.FC = () => {
   const [visible, setVisible] = useState(false);
   const [data, setData] = useState<YouTubeVideoData | null>(null);
 
   const [loading, setLoading] = useState(false);
   const requestId = useRef(0);
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const overlayContainer = useOverlayContainer(visible);
 
   // Always fetch fresh data; ignore responses that were superseded by a newer request.
   const load = useCallback(async () => {
@@ -45,8 +86,20 @@ const InjectorApp: React.FC = () => {
     return () => window.removeEventListener("yt-navigate-finish", onNavigate);
   }, [visible, load]);
 
+  // YouTube sometimes rebuilds the actions bar, which removes our button. The panel now lives
+  // outside it, so close the panel in that case instead of leaving it orphaned on the page.
+  useEffect(() => {
+    if (!visible) return;
+    const timer = setInterval(() => {
+      if (anchorRef.current && !anchorRef.current.isConnected)
+        setVisible(false);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [visible]);
+
   return (
     <div
+      ref={anchorRef}
       style={{ position: "relative", display: "flex", alignItems: "center" }}
     >
       <button
@@ -72,24 +125,26 @@ const InjectorApp: React.FC = () => {
         Analyze
       </button>
 
-      {visible && (
-        <div
-          style={{
-            position: "fixed",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            zIndex: 9999,
-            filter: "drop-shadow(0 10px 30px rgba(0,0,0,0.5))",
-          }}
-        >
-          <Overlay
-            data={data}
-            loading={loading}
-            onClose={() => setVisible(false)}
-          />
-        </div>
-      )}
+      {visible &&
+        overlayContainer &&
+        createPortal(
+          <div
+            style={{
+              position: "fixed",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              filter: "drop-shadow(0 10px 30px rgba(0,0,0,0.5))",
+            }}
+          >
+            <Overlay
+              data={data}
+              loading={loading}
+              onClose={() => setVisible(false)}
+            />
+          </div>,
+          overlayContainer,
+        )}
     </div>
   );
 };
