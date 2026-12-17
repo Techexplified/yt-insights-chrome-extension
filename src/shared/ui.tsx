@@ -165,12 +165,27 @@ export const Icon = ({
   </svg>
 );
 
-export const YouTubeLogo = () => (
-  <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
-    <rect width="32" height="32" rx="8" fill="#ff2b2b" />
-    <path d="M13 10.5v11l9-5.5z" fill="#fff" />
+/**
+ * Shared YT Insights brand mark.
+ * Keep this geometry in sync with public/yt-insights-logo.svg and public/icons/.
+ */
+export const YTInsightsLogo = () => (
+  <svg
+    viewBox="0 0 32 32"
+    width="34"
+    height="34"
+    role="img"
+    aria-label="YT Insights"
+    focusable="false"
+  >
+    <rect width="32" height="32" rx="8" fill="#ff1f1f" />
+    <rect x="7.3" y="9.1" width="17.4" height="13.8" rx="4.2" fill="#fff" />
+    <path d="M14.2 12.3 20.1 16l-5.9 3.7z" fill="#ff1f1f" />
   </svg>
 );
+
+// Backward-compatible export for components that still import the old name.
+export const YouTubeLogo = YTInsightsLogo;
 
 // ---------- Building blocks ----------
 export const SampleBadge = () => (
