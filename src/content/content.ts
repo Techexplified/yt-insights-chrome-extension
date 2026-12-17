@@ -96,6 +96,11 @@ const init = () => {
 
   // Listen for requests from Popup
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (message.type === "CLOSE_OVERLAY") {
+      // The toolbar popup was opened: close the on-page panel so two copies are never open at once.
+      window.dispatchEvent(new Event("yti-close-overlay"));
+      return;
+    }
     if (message.type === "GET_YOUTUBE_STATS") {
       getFreshVideoData().then((data) => {
         sendResponse({

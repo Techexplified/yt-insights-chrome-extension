@@ -15,6 +15,10 @@ const Popup = () => {
         setLoaded(true);
         return;
       }
+      // Close the on-page panel if it is open, so it doesn't stay behind this popup.
+      chrome.tabs.sendMessage(tabId, { type: "CLOSE_OVERLAY" }, () => {
+        void chrome.runtime.lastError; // no content script on non-YouTube tabs
+      });
       chrome.tabs.sendMessage(
         tabId,
         { type: "GET_YOUTUBE_STATS" },

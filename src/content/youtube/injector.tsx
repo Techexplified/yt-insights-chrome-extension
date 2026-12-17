@@ -111,6 +111,13 @@ const InjectorApp: React.FC = () => {
     return () => window.removeEventListener("yt-navigate-finish", onNavigate);
   }, [visible, load]);
 
+  // The toolbar popup asks the page to close this panel when it opens (see Popup.tsx).
+  useEffect(() => {
+    const close = () => setVisible(false);
+    window.addEventListener("yti-close-overlay", close);
+    return () => window.removeEventListener("yti-close-overlay", close);
+  }, []);
+
   // Drag the panel by its header (but not by the buttons in it).
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -237,59 +244,70 @@ const InjectorApp: React.FC = () => {
   );
 };
 
+const HOST_ID = "viewstack-injector";
+
 export const initYouTubeOverlay = () => {
-  const tryInject = () => {
-    if (!window.location.pathname.includes("/watch")) return;
+  let host: HTMLElement | null = null;
 
-    // Try to inject into the Actions bar (Like, Share, etc.) first
-    // If that fails, fallback to next to Subscriber button, but CAREFULLY
-    const targets = [
-      document.querySelector("#top-level-buttons-computed"), // Old UI
-      document.querySelector("ytd-watch-metadata #actions"), // New UI (often contains the menu)
-      document.querySelector("ytd-menu-renderer"), // Generic menu
-      document.querySelector("#owner #subscribe-button"), // Fallback
-    ];
+  // The button is created once and afterwards only moved, so its React state is never lost.
+  const createHost = () => {
+    const el = document.createElement("div");
+    el.id = HOST_ID;
+    el.style.display = "inline-flex";
+    el.style.alignItems = "center";
 
-    const target = targets.find((t) => t !== null && t.clientWidth > 0);
+    const shadow = el.attachShadow({ mode: "open" });
+    const style = document.createElement("style");
+    style.textContent = overlayStyles;
+    shadow.appendChild(style);
 
-    if (target && !document.getElementById("viewstack-injector")) {
-      console.log(
-        "ViewStack: Injecting Analyze button into",
-        target.tagName,
-        target.className,
-      );
-
-      const host = document.createElement("div");
-      host.id = "viewstack-injector";
-      host.style.display = "inline-flex";
-      host.style.alignItems = "center";
-
-      // If injection is in the subscribe area, add margin
-      if (target.id === "subscribe-button") {
-        host.style.marginLeft = "12px";
-      }
-
-      // Append at the start or end?
-      // For actions bar, usually better at the end or valid slot.
-      // ytd-menu-renderer usually puts things in a flex row.
-      target.appendChild(host);
-
-      const shadow = host.attachShadow({ mode: "open" });
-
-      const style = document.createElement("style");
-      style.textContent = overlayStyles;
-      shadow.appendChild(style);
-
-      const root = createRoot(shadow);
-      root.render(<InjectorApp />);
-    }
+    createRoot(shadow).render(<InjectorApp />);
+    return el;
   };
 
-  // Check frequently
-  setInterval(tryInject, 1000);
+  // Only look inside the video's own metadata block. Searching the whole page (as before) could
+  // match a menu that belongs to another page YouTube keeps in the DOM, e.g. the Shorts shelf
+  // on the home page, and the button ended up there instead of next to the video's actions.
+  const findTarget = (): HTMLElement | null => {
+    const meta = document.querySelector("ytd-watch-metadata");
+    if (!meta) return null;
+    // "#actions" is the whole button row, so appending there puts the button at the far right,
+    // after the "..." menu. "#top-level-buttons-computed" is only the inner Like/Share/Save group:
+    // using it put the button in the middle of the row, so it is only a fallback.
+    const candidates = [
+      meta.querySelector("#actions"),
+      meta.querySelector("#top-level-buttons-computed"),
+      meta.querySelector("ytd-menu-renderer"),
+      meta.querySelector("#owner #subscribe-button"),
+      meta.querySelector("#owner"),
+    ] as (HTMLElement | null)[];
+    return candidates.find((t) => t !== null && t.clientWidth > 0) ?? null;
+  };
 
-  // Clear interval if needed? strictly speaking we want to keep checking in case of SPA navs clearing DOM
-  // But we have the event listener below.
+  const tryInject = () => {
+    // A button left over from an earlier copy of the extension (after a reload, before the page
+    // was refreshed) is not ours to manage: do nothing rather than create a second button.
+    const existing = document.getElementById(HOST_ID);
+    if (existing && existing !== host) return;
+
+    if (!window.location.pathname.startsWith("/watch")) {
+      host?.remove(); // never leave the button on the home page, search, etc.
+      return;
+    }
+
+    const target = findTarget();
+    if (!target) return;
+
+    if (!host) host = createHost();
+    if (host.parentElement === target) return; // already in the right place
+
+    // Not placed yet, or YouTube rebuilt the actions bar and dropped it: (re)attach it.
+    host.style.marginLeft = target.id === "subscribe-button" ? "12px" : "";
+    target.appendChild(host);
+  };
+
+  // Check frequently: YouTube is a single-page app and can rebuild this area at any time.
+  setInterval(tryInject, 1000);
 
   window.addEventListener("yt-navigate-finish", () => {
     setTimeout(tryInject, 500);
